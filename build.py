@@ -61,17 +61,6 @@ if not sections:
     sys.exit(1)   # 워크플로가 실패로 표시되고, 기존 index.html이 덮어써지지 않음
 
 kst = datetime.timezone(datetime.timedelta(hours=9))
-today = datetime.datetime.now(kst).strftime("%Y-%m-%d")
-page = f"""<!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta property="og:title" content="오늘의 블로그 뉴스 ({today})">
-<meta property="og:description" content="블로그·애드센스·SEO 관련 최신 뉴스 모음">
-<title>오늘의 블로그 뉴스</title></head>
-<body style="max-width:720px;margin:auto;padding:16px;font-family:sans-serif">
-<h1>📰 오늘의 블로그 뉴스 ({today})</h1>
-{''.join(sections)}
-kst = datetime.timezone(datetime.timedelta(hours=9))
 now = datetime.datetime.now(kst)
 today = now.strftime("%Y-%m-%d")
 updated = now.strftime("%Y-%m-%d %H:%M")
@@ -87,5 +76,5 @@ page = f"""<!doctype html>
 <p style="color:#888;font-size:0.85em;margin-top:2em">마지막 갱신 {updated}</p>
 </body></html>"""
 open("index.html", "w", encoding="utf-8").write(page)
-</body></html>"""
-open("index.html", "w", encoding="utf-8").write(page)
+
+page = f"""는 한 번만 나오고, """로 닫히는 줄도 한 번만 나오면 정상입니다. 고친 뒤 Actions에서 Run workflow로 다시 돌려 보세요.
