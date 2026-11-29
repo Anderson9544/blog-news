@@ -71,5 +71,21 @@ page = f"""<!doctype html>
 <body style="max-width:720px;margin:auto;padding:16px;font-family:sans-serif">
 <h1>📰 오늘의 블로그 뉴스 ({today})</h1>
 {''.join(sections)}
+kst = datetime.timezone(datetime.timedelta(hours=9))
+now = datetime.datetime.now(kst)
+today = now.strftime("%Y-%m-%d")
+updated = now.strftime("%Y-%m-%d %H:%M")
+page = f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="오늘의 블로그 뉴스 ({today})">
+<meta property="og:description" content="블로그·애드센스·SEO 관련 최신 뉴스 모음">
+<title>오늘의 블로그 뉴스</title></head>
+<body style="max-width:720px;margin:auto;padding:16px;font-family:sans-serif">
+<h1>📰 오늘의 블로그 뉴스 ({today})</h1>
+{''.join(sections)}
+<p style="color:#888;font-size:0.85em;margin-top:2em">마지막 갱신 {updated}</p>
+</body></html>"""
+open("index.html", "w", encoding="utf-8").write(page)
 </body></html>"""
 open("index.html", "w", encoding="utf-8").write(page)
