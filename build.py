@@ -77,4 +77,4 @@ page = f"""<!doctype html>
 </body></html>"""
 open("index.html", "w", encoding="utf-8").write(page)
 
-page = f"""는 한 번만 나오고, """로 닫히는 줄도 한 번만 나오면 정상입니다. 고친 뒤 Actions에서 Run workflow로 다시 돌려 보세요.
+
