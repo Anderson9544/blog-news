@@ -1,5 +1,10 @@
 import datetime, html, re, sys, time, urllib.parse
 import feedparser, requests
+from zoneinfo import ZoneInfo
+
+KST = ZoneInfo("Asia/Seoul")
+now = datetime.datetime.now(KST)
+updated = now.strftime("%Y-%m-%d %H:%M")
 
 NORMAL = ["네이버 검색", "검색 엔진", "구글 검색", "SEO 최적화", "다음 포털", "티스토리", "빙 검색", "애드포스트", "구글 블로그 스팟", "애드센스", "데이블", "카카오", "애드핏", "AIO", "AEO", "GEO", "구글 블로그", "워드프레스"]   # 일반 검색 (기사 어디든 포함)
 STRICT = ["네이버 블로그", "블로그", "검색"]                    # 제목 맨 앞에 있는 기사만
