@@ -1,8 +1,10 @@
 name: update-news
 on:
   schedule:
-    - cron: "30 23 * * *"   # 매일 한국시간 08:30
-    - cron: "30 11 * * *"   # 매일 한국시간 20:30
+    - cron: "37 23 * * *"   # 매일 한국시간 08:37
+    - cron: "37 05 * * *"   # 매일 한국시간 14:37
+    - cron: "37 11 * * *"   # 매일 한국시간 20:37
+    - cron: "37 17 * * *"   # 매일 한국시간 02:37
   workflow_dispatch:
 permissions:
   contents: write
