@@ -257,6 +257,7 @@ head = (
     + meta(name="viewport", content="width=device-width, initial-scale=1")
     + meta(property="og:title", content="오늘의 블로그 뉴스 (" + today + ")")
     + meta(property="og:description", content="블로그·애드센스·SEO 관련 최신 뉴스 모음")
+    + meta(property="og:image", content="https://anderson9544.github.io/blog-news/blognews.png")
     + el("title", "오늘의 블로그 뉴스")
     + el("style", CSS)
 )
