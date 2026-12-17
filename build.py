@@ -161,21 +161,25 @@ def curation_lookup(item):
     if image and title:
         return image, title
     got_img, got_title = "", ""
-    try:
-        r = requests.get(link, headers=HEADERS, timeout=(10, 20), allow_redirects=True)
-        # 카카오 도메인으로 도착했을 때만 읽는다 (엉뚱한 곳으로 가면 무시)
-        if r.status_code == 200 and kakao_host_ok(r.url):
-            soup = BeautifulSoup(r.content[:2 * 1024 * 1024], "html.parser")
-            m = soup.find("meta", attrs={"property": "og:image"})
-            if m and m.get("content"):
-                got_img = urljoin(r.url, m["content"].strip())
-            m = soup.find("meta", attrs={"property": "og:title"})
-            if m and m.get("content"):
-                got_title = m["content"].strip()
-        else:
-            print(f"  [큐레이션] 예상 밖 응답: {r.status_code} {r.url}", file=sys.stderr)
-    except requests.RequestException as ex:
-        print(f"  [큐레이션] 요청 오류: {ex}", file=sys.stderr)
+    for attempt in range(4):
+        try:
+            r = requests.get(link, headers=HEADERS, timeout=(10, 20), allow_redirects=True)
+            # 카카오 도메인으로 도착했을 때만 읽는다 (엉뚱한 곳으로 가면 무시)
+            if r.status_code == 200 and kakao_host_ok(r.url):
+                soup = BeautifulSoup(r.content[:2 * 1024 * 1024], "html.parser")
+                m = soup.find("meta", attrs={"property": "og:image"})
+                if m and m.get("content"):
+                    got_img = urljoin(r.url, m["content"].strip())
+                m = soup.find("meta", attrs={"property": "og:title"})
+                if m and m.get("content"):
+                    got_title = m["content"].strip()
+                if got_img:
+                    break
+            else:
+                print(f"  [큐레이션] 예상 밖 응답({attempt + 1}회): {r.status_code} {r.url}", file=sys.stderr)
+        except requests.RequestException as ex:
+            print(f"  [큐레이션] 요청 오류({attempt + 1}회): {ex}", file=sys.stderr)
+        time.sleep(3 * (attempt + 1))
     image = image or got_img
     title = title or got_title
     if not image.startswith("https://"):
