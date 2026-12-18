@@ -290,6 +290,13 @@ print("[큐레이션]", file=sys.stderr)
 AD_TOP = curation_ad("상단", CURATION_TOP) if CURATION_ENABLED else ""
 AD_BOTTOM = curation_ad("하단", CURATION_BOTTOM) if CURATION_ENABLED else ""
 
+# [큐레이션] 광고 이미지를 못 가져왔으면 발행을 중단 (실패 처리되어 기존 index.html이 유지됨)
+if CURATION_ENABLED:
+    for name, ad, cfg in (("상단", AD_TOP, CURATION_TOP), ("하단", AD_BOTTOM, CURATION_BOTTOM)):
+        if cfg.get("link") and (LT + "img") not in ad:
+            print(f"[큐레이션] {name} 광고 이미지 확보 실패, 발행 중단(기존 페이지 유지)", file=sys.stderr)
+            sys.exit(1)
+
 # [애널리틱스] head에 넣을 태그 만들기 (OFF면 빈 문자열이라 아무것도 안 들어감)
 GA_TAGS = ""
 if ANALYTICS_ENABLED:
