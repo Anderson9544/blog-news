@@ -70,6 +70,10 @@ MAX_TITLE = 200               # 제목 최대 글자 수
 MAX_BYTES = 3 * 1024 * 1024   # 응답 최대 크기
 MAX_SECONDS = 40              # 응답 최대 수신 시간
 LINK_HOST = "news.google.com"  # 이 호스트의 https 링크만 허용
+QUERY_DELAY = 5               # 검색어 사이 대기 (초)
+COOLDOWN_AFTER = 3            # 연속 이만큼 실패하면 한 번 길게 대기
+COOLDOWN_SECONDS = 300        # 길게 대기하는 시간 (초)
+STOP_AFTER = 6                # 연속 이만큼 실패하면 수집 중단
 
 # 제목에 들어 있으면 제외할 단어 (필요하면 추가/삭제하세요)
 BLOCK_WORDS = ["성매매", "야동", "몰카", "불법촬영", "음란"]
@@ -95,14 +99,15 @@ def feed_url(q):
 
 
 def fetch_entries(url, retries=4):
+    # 성공하면 목록(0건이면 빈 목록), 실패하면 None
     for i in range(retries):
-        status = None
+        status, wait = None, 3 * (i + 1)
         try:
             t0 = time.monotonic()
             with requests.get(url, headers=HEADERS, timeout=(10, 20), stream=True) as r:
                 if not host_ok(r.url):
                     print("예상 밖 주소로 이동하여 중단: " + str(r.url), file=sys.stderr)
-                    return []
+                    return None
                 buf, ok = bytearray(), True
                 for chunk in r.iter_content(65536):
                     buf.extend(chunk)
@@ -111,14 +116,17 @@ def fetch_entries(url, retries=4):
                         break
                 status = r.status_code
             if ok and status == 200:
-                entries = feedparser.parse(bytes(buf)).entries
-                if entries:
-                    return entries
+                feed = feedparser.parse(bytes(buf))
+                if feed.entries or (feed.version and not feed.bozo):
+                    return feed.entries   # 정상 RSS면 0건이어도 재시도 안 함
+            if status in (429, 503):
+                wait = 20 * (i + 1)       # 차단이면 20, 40, 60초 대기
             print(f"retry {i + 1}: status={status}", file=sys.stderr)
         except requests.RequestException as ex:
             print(f"retry {i + 1}: {ex}", file=sys.stderr)
-        time.sleep(3 * (i + 1))   # 3, 6, 9초 대기
-    return []
+        if lt(i, retries - 1):
+            time.sleep(wait)
+    return None
 
 
 # 제목 앞의 [단독], (종합) 같은 말머리 제거용 (꺾쇠 문자를 직접 쓰지 않고 조립)
@@ -225,10 +233,19 @@ def curation_ad(label, item):
 jobs = [(k, False) for k in NORMAL] + [(k, True) for k in STRICT]
 
 seen, sections = set(), []
+fails = 0   # 연속 실패한 검색어 수
 for kw, strict in jobs:
     q = f'intitle:"{kw}"' if strict else f'"{kw}"'
     items = []
-    for e in fetch_entries(feed_url(q)):
+    entries = fetch_entries(feed_url(q))
+    fails = fails + 1 if entries is None else 0
+    if fails == COOLDOWN_AFTER:
+        print(f"연속 차단, {COOLDOWN_SECONDS}초 대기", file=sys.stderr)
+        time.sleep(COOLDOWN_SECONDS)
+    if ge(fails, STOP_AFTER):
+        print("차단이 계속되어 수집 중단", file=sys.stderr)
+        break
+    for e in entries or []:
         raw_title = e.get("title", "")
         link = str(e.get("link", ""))
         title = safe_title(raw_title)
@@ -249,7 +266,7 @@ for kw, strict in jobs:
             break
     if items:
         sections.append(el("h2", html.escape(kw)) + el("ul", "".join(items)))
-    time.sleep(1.5)   # 쿼리 사이 대기 (차단 방지)
+    time.sleep(QUERY_DELAY)   # 쿼리 사이 대기 (차단 방지)
 
 if not sections:
     print("뉴스가 0건이라 발행을 중단합니다.", file=sys.stderr)
